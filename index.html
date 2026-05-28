@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Encuestas · Psicología</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d0f;
+    --surface: #13161a;
+    --card: #1b1f26;
+    --border: #272c36;
+    --accent1: #00e5b0;
+    --accent2: #4f7fff;
+    --accent3: #ff6b6b;
+    --accent4: #f5c842;
+    --text: #e8ecf0;
+    --muted: #7a8394;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-serif: 'Instrument Serif', serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6rem 8vw 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,176,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,176,.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(80px); }
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,176,.07) 0%, transparent 70%);
+    top: -200px;
+    right: -100px;
+    pointer-events: none;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .7rem;
+    font-family: var(--font-mono);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--accent1);
+    border: 1px solid rgba(0,229,176,.3);
+    padding: .35rem .9rem;
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    animation: fadeUp .6s ease both;
+  }
+
+  .tag::before {
+    content: '◆';
+    font-size: .5rem;
+  }
+
+  .hero h1 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: .95;
+    letter-spacing: -.03em;
+    animation: fadeUp .6s ease .1s both;
+  }
+
+  .hero h1 em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--accent1);
+    font-weight: 400;
+  }
+
+  .hero-sub {
+    margin-top: 2rem;
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.7;
+    animation: fadeUp .6s ease .2s both;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 3rem;
+    margin-top: 3.5rem;
+    flex-wrap: wrap;
+    animation: fadeUp .6s ease .3s both;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+  }
+
+  .stat-num {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 2.8rem;
+    letter-spacing: -.04em;
+    line-height: 1;
+    color: var(--accent1);
+  }
+
+  .stat-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 8vw;
+    font-size: .68rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    animation: fadeUp .6s ease .5s both;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    animation: lineGrow 1.5s ease infinite;
+  }
+
+  @keyframes lineGrow {
+    0%, 100% { width: 40px; opacity: .5; }
+    50% { width: 60px; opacity: 1; }
+  }
+
+  /* ── SECTIONS ── */
+  main {
+    padding: 0 8vw;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section {
+    padding: 7rem 0;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-size: .68rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+  }
+
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent2);
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    letter-spacing: -.03em;
+    line-height: 1.05;
+    margin-bottom: 3rem;
+  }
+
+  /* ── PHASE TIMELINE ── */
+  .timeline {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 2rem;
+    position: relative;
+  }
+
+  .phase-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .phase-dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: .85rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .phase-connector {
+    width: 1px;
+    flex: 1;
+    min-height: 40px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+  }
+
+  .phase:last-child .phase-connector { display: none; }
+
+  .phase-body {
+    padding-bottom: 3.5rem;
+  }
+
+  .phase-body h3 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: .8rem;
+    letter-spacing: -.02em;
+  }
+
+  .phase-body p {
+    color: var(--muted);
+    line-height: 1.75;
+    font-size: .88rem;
+    margin-bottom: 1.2rem;
+  }
+
+  /* Phase colors */
+  .ph1 .phase-dot { background: rgba(0,229,176,.15); color: var(--accent1); border: 1px solid rgba(0,229,176,.4); }
+  .ph2 .phase-dot { background: rgba(79,127,255,.15); color: var(--accent2); border: 1px solid rgba(79,127,255,.4); }
+  .ph3 .phase-dot { background: rgba(255,107,107,.15); color: var(--accent3); border: 1px solid rgba(255,107,107,.4); }
+  .ph4 .phase-dot { background: rgba(245,200,66,.15); color: var(--accent4); border: 1px solid rgba(245,200,66,.4); }
+  .ph5 .phase-dot { background: rgba(0,229,176,.15); color: var(--accent1); border: 1px solid rgba(0,229,176,.4); }
+
+  .ph1 .phase-body h3 { color: var(--accent1); }
+  .ph2 .phase-body h3 { color: var(--accent2); }
+  .ph3 .phase-body h3 { color: var(--accent3); }
+  .ph4 .phase-body h3 { color: var(--accent4); }
+  .ph5 .phase-body h3 { color: var(--accent1); }
+
+  /* ── DATASETS CARDS ── */
+  .dataset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .ds-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s, transform .3s;
+  }
+
+  .ds-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,229,176,.4);
+  }
+
+  .ds-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--accent1);
+  }
+
+  .ds-num {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 3rem;
+    letter-spacing: -.05em;
+    color: var(--accent1);
+    opacity: .2;
+    position: absolute;
+    top: .8rem;
+    right: 1.2rem;
+    line-height: 1;
+  }
+
+  .ds-card h4 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: .6rem;
+  }
+
+  .ds-card p {
+    font-size: .82rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .ds-badge {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: .25rem .7rem;
+    background: rgba(0,229,176,.1);
+    border: 1px solid rgba(0,229,176,.25);
+    border-radius: 2px;
+    font-size: .7rem;
+    letter-spacing: .1em;
+    color: var(--accent1);
+    text-transform: uppercase;
+  }
+
+  /* ── ISSUES / PROBLEMS ── */
+  .issues-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.2rem;
+    margin-top: 2rem;
+  }
+
+  .issue-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 4px;
+    padding: 1.5rem;
+    transition: transform .3s;
+  }
+
+  .issue-card:hover { transform: translateX(6px); }
+
+  .issue-icon {
+    font-size: 1.4rem;
+    margin-bottom: .8rem;
+  }
+
+  .issue-card h4 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: .5rem;
+    color: var(--accent3);
+  }
+
+  .issue-card p {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .code-example {
+    margin-top: .8rem;
+    padding: .5rem .8rem;
+    background: rgba(255,107,107,.06);
+    border: 1px solid rgba(255,107,107,.15);
+    border-radius: 3px;
+    font-size: .74rem;
+    color: var(--accent3);
+    font-family: var(--font-mono);
+  }
+
+  .code-example .arrow {
+    color: var(--accent1);
+    margin: 0 .4rem;
+  }
+
+  /* ── LIBRARIES ── */
+  .libs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .lib-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.2rem;
+    transition: border-color .3s, transform .3s;
+  }
+
+  .lib-card:hover {
+    border-color: rgba(79,127,255,.4);
+    transform: translateY(-3px);
+  }
+
+  .lib-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: .75rem;
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    flex-shrink: 0;
+  }
+
+  .lib-pd { background: rgba(0,229,176,.12); color: var(--accent1); }
+  .lib-np { background: rgba(79,127,255,.12); color: var(--accent2); }
+  .lib-pl { background: rgba(245,200,66,.12); color: var(--accent4); }
+  .lib-dt { background: rgba(255,107,107,.12); color: var(--accent3); }
+  .lib-wn { background: rgba(0,229,176,.12); color: var(--accent1); }
+  .lib-sy { background: rgba(79,127,255,.12); color: var(--accent2); }
+
+  .lib-info h4 {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: .4rem;
+    color: var(--text);
+  }
+
+  .lib-info p {
+    font-size: .8rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── PIPELINE FLOW ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-top: 2.5rem;
+    row-gap: 1rem;
+  }
+
+  .pipe-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.4rem;
+    font-size: .8rem;
+    text-align: center;
+    flex: 1;
+    min-width: 120px;
+    transition: border-color .3s;
+  }
+
+  .pipe-step:hover { border-color: var(--accent1); }
+
+  .pipe-step .pipe-icon { font-size: 1.4rem; margin-bottom: .4rem; }
+  .pipe-step .pipe-label { font-family: var(--font-head); font-weight: 700; font-size: .85rem; }
+  .pipe-step .pipe-sub { font-size: .7rem; color: var(--muted); margin-top: .2rem; }
+
+  .pipe-arrow {
+    color: var(--accent1);
+    font-size: 1.2rem;
+    padding: 0 .4rem;
+    opacity: .6;
+    flex-shrink: 0;
+  }
+
+  /* ── OUTPUT FINAL ── */
+  .output-section {
+    background: linear-gradient(135deg, rgba(0,229,176,.05) 0%, rgba(79,127,255,.05) 100%);
+    border: 1px solid rgba(0,229,176,.2);
+    border-radius: 6px;
+    padding: 3rem;
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .output-left h3 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 2.2rem;
+    letter-spacing: -.03em;
+    margin-bottom: 1rem;
+  }
+
+  .output-left p {
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.75;
+  }
+
+  .output-files {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+  }
+
+  .output-file {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.2rem;
+    transition: border-color .3s;
+  }
+
+  .output-file:hover { border-color: var(--accent1); }
+
+  .file-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(0,229,176,.1);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    flex-shrink: 0;
+  }
+
+  .file-name {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--accent1);
+  }
+
+  .file-desc {
+    font-size: .72rem;
+    color: var(--muted);
+    margin-top: .1rem;
+  }
+
+  /* ── TEAM STAT ── */
+  .team-bar {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+
+  .team-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .team-card .big-num {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 3.5rem;
+    letter-spacing: -.06em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .team-card .team-label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-top: .4rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 8vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p {
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: .05em;
+  }
+
+  .footer-badge {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: .8rem;
+    color: var(--accent1);
+    letter-spacing: .05em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .output-section { grid-template-columns: 1fr; }
+    .stats-row { gap: 1.5rem; }
+    .pipe-arrow { display: none; }
+    .pipeline { flex-direction: column; }
+    .pipe-step { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-glow"></div>
+  <div class="tag">Psicología · Unisimón Cúcuta</div>
+  <h1>Procesamiento<br>de <em>Encuestas</em><br>Físicas</h1>
+  <p class="hero-sub">
+    Transformación completa de tres conjuntos de encuestas en papel hacia bases de datos limpias, estructuradas y listas para análisis y visualización.
+  </p>
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">235</span>
+      <span class="stat-label">Registros Totales</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">5</span>
+      <span class="stat-label">Fases del Proyecto</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">14</span>
+      <span class="stat-label">Personas en Equipo</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3</span>
+      <span class="stat-label">CSVs Finales</span>
+    </div>
+  </div>
+  <div class="scroll-hint">Desplazar para explorar</div>
+</header>
+
+<main>
+
+  <!-- FASE 1 -->
+  <section class="section" id="datasets">
+    <div class="section-label">Fase 1</div>
+    <h2 class="section-title">Recopilación &amp;<br>Digitalización</h2>
+
+    <div class="dataset-grid">
+      <div class="ds-card">
+        <span class="ds-num">01</span>
+        <h4>Dataset General</h4>
+        <p>Encuestas anónimas de estudiantes. Datos generales del grupo.</p>
+        <span class="ds-badge">89 registros</span>
+      </div>
+      <div class="ds-card">
+        <span class="ds-num">02</span>
+        <h4>Dataset Proyéctate</h4>
+        <p>Programa de orientación vocacional. Dos páginas por encuesta.</p>
+        <span class="ds-badge">118 registros · 236 páginas</span>
+      </div>
+      <div class="ds-card">
+        <span class="ds-num">03</span>
+        <h4>Proyéctate · Tipo B</h4>
+        <p>Variante del programa Proyéctate con formato diferenciado.</p>
+        <span class="ds-badge">28 registros · 56 páginas</span>
+      </div>
+    </div>
+
+    <div class="team-bar" style="margin-top:3rem">
+      <div class="team-card"><div class="big-num">3</div><div class="team-label">Paquetes físicos recibidos</div></div>
+      <div class="team-card"><div class="big-num">3</div><div class="team-label">PDFs generados</div></div>
+      <div class="team-card"><div class="big-num">348</div><div class="team-label">Páginas escaneadas</div></div>
+    </div>
+  </section>
+
+  <!-- FASE 2 -->
+  <section class="section">
+    <div class="section-label">Fase 2</div>
+    <h2 class="section-title">Digitación &amp;<br>Trabajo Colaborativo</h2>
+
+    <div class="timeline">
+      <div class="phase ph2">
+        <div class="phase-line">
+          <div class="phase-dot">1</div>
+          <div class="phase-connector"></div>
+        </div>
+        <div class="phase-body">
+          <h3>Diseño de Plantilla Excel</h3>
+          <p>Se creó una plantilla unificada en Excel para estandarizar el formato de ingreso, garantizando que todos los digitadores registraran los datos con la misma estructura.</p>
+        </div>
+      </div>
+      <div class="phase ph2">
+        <div class="phase-line">
+          <div class="phase-dot">2</div>
+          <div class="phase-connector"></div>
+        </div>
+        <div class="phase-body">
+          <h3>División del Trabajo</h3>
+          <p>La tarea de digitación se distribuyó entre <strong style="color:var(--accent2)">14 personas del equipo</strong> para optimizar el tiempo de procesamiento y trabajar en paralelo sobre los tres datasets.</p>
+        </div>
+      </div>
+      <div class="phase ph2">
+        <div class="phase-line">
+          <div class="phase-dot">3</div>
+          <div class="phase-connector"></div>
+        </div>
+        <div class="phase-body">
+          <h3>Consolidación de Datos</h3>
+          <p>Una vez completada la digitación por cada integrante, los datos se unificaron en tres archivos Excel crudos (Raw Data) listos para la fase de limpieza.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 3 -->
+  <section class="section">
+    <div class="section-label">Fase 3</div>
+    <h2 class="section-title">Identificación de<br>Inconsistencias</h2>
+
+    <div class="issues-grid">
+      <div class="issue-card">
+        <div class="issue-icon">🏷️</div>
+        <h4>Error de Encabezados</h4>
+        <p>Las columnas estaban nombradas genéricamente en lugar de contener la pregunta real del instrumento.</p>
+        <div class="code-example">"Ítem 1" <span class="arrow">→</span> Pregunta real</div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-icon">🏫</div>
+        <h4>Inconsistencia en Texto</h4>
+        <p>Múltiples formas de escribir una misma institución educativa por distintos digitadores.</p>
+        <div class="code-example">I.E San Rafael <span class="arrow">≠</span> san rafael</div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-icon">📝</div>
+        <h4>Respuestas Múltiples</h4>
+        <p>Estudiantes que ingresaron más de una carrera en campos de selección única, creando valores mixtos.</p>
+        <div class="code-example">"Medicina, Derecho" <span class="arrow">→</span> "Medicina"</div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-icon">🧹</div>
+        <h4>Campos Anidados Sucios</h4>
+        <p>Respuestas de categoría "Otros" que incluían texto redundante innecesario para el análisis.</p>
+        <div class="code-example">"otro: psicologia" <span class="arrow">→</span> "psicologia"</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 4 -->
+  <section class="section">
+    <div class="section-label">Fase 4</div>
+    <h2 class="section-title">Limpieza con<br>Python</h2>
+
+    <div class="libs-grid">
+      <div class="lib-card">
+        <div class="lib-badge lib-pd">pandas</div>
+        <div class="lib-info">
+          <h4>pandas</h4>
+          <p>Motor principal del proceso. Carga de Excels como DataFrames, renombrado masivo de columnas, aplicación de funciones de texto y extracción de primera carrera de listas.</p>
+        </div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-badge lib-np">numpy</div>
+        <div class="lib-info">
+          <h4>numpy</h4>
+          <p>Manejo de valores nulos (NaN) y condiciones lógicas complejas. Se usó <code style="color:var(--accent2)">np.where</code> para estandarizar nombres de escuelas por palabras clave.</p>
+        </div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-badge lib-pl">pathlib</div>
+        <div class="lib-info">
+          <h4>pathlib · Path</h4>
+          <p>Navegación dinámica por carpetas del sistema. Permite leer múltiples archivos y guardar resultados en directorios sin que las rutas se rompan al cambiar de computador.</p>
+        </div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-badge lib-dt">datetime</div>
+        <div class="lib-info">
+          <h4>datetime</h4>
+          <p>Agrega marcas de tiempo a los archivos exportados (ej. <code style="color:var(--accent3)">encuestas_20260528.csv</code>) y maneja columnas de fechas de nacimiento/registro.</p>
+        </div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-badge lib-wn">warn</div>
+        <div class="lib-info">
+          <h4>warnings</h4>
+          <p>Suprime alertas innecesarias de la consola durante las transformaciones. Evita que <em>SettingWithCopyWarning</em> ensucie la salida del script.</p>
+        </div>
+      </div>
+      <div class="lib-card">
+        <div class="lib-badge lib-sy">sys</div>
+        <div class="lib-info">
+          <h4>sys</h4>
+          <p>Permite pasar argumentos desde la terminal para indicar qué archivo procesar sin modificar el código. También controla la ejecución con <code style="color:var(--accent2)">sys.exit()</code> ante errores críticos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE VISUAL -->
+  <section class="section">
+    <div class="section-label">Flujo de datos</div>
+    <h2 class="section-title">Pipeline Completo</h2>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-icon">📄</div>
+        <div class="pipe-label">Encuesta Física</div>
+        <div class="pipe-sub">Papel</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-icon">🔍</div>
+        <div class="pipe-label">Escaneo</div>
+        <div class="pipe-sub">PDF</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-icon">⌨️</div>
+        <div class="pipe-label">Digitación</div>
+        <div class="pipe-sub">14 personas</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-icon">📊</div>
+        <div class="pipe-label">Raw Excel</div>
+        <div class="pipe-sub">Datos crudos</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-icon">🐍</div>
+        <div class="pipe-label">Script Python</div>
+        <div class="pipe-sub">Limpieza</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-icon">✅</div>
+        <div class="pipe-label">CSV Limpio</div>
+        <div class="pipe-sub">Entrega</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FASE 5 -->
+  <section class="section">
+    <div class="section-label">Fase 5</div>
+    <h2 class="section-title">Exportación &amp;<br>Entrega Final</h2>
+
+    <div class="output-section">
+      <div class="output-left">
+        <h3>Resultado:<br>3 CSVs Limpios</h3>
+        <p>
+          El script de Python generó además un reporte estadístico en PDF con cálculos específicos sobre columnas clave. Los tres archivos CSV estandarizados fueron entregados al <strong style="color:var(--accent1)">Grupo 3</strong>, encargado de la fase de visualización y dashboarding.
+        </p>
+        <div style="margin-top:1.5rem; padding:1rem; background:rgba(0,229,176,.06); border:1px solid rgba(0,229,176,.15); border-radius:4px; font-size:.8rem; color:var(--muted);">
+          📊 Los CSVs entregados al Grupo 3 contienen datos estandarizados, sin valores nulos sin resolver, sin inconsistencias de texto y con encabezados descriptivos.
+        </div>
+      </div>
+      <div class="output-files">
+        <div class="output-file">
+          <div class="file-icon">📁</div>
+          <div>
+            <div class="file-name">dataset_01_limpio.csv</div>
+            <div class="file-desc">89 registros · Datos anónimos generales</div>
+          </div>
+        </div>
+        <div class="output-file">
+          <div class="file-icon">📁</div>
+          <div>
+            <div class="file-name">dataset_02_proyectate.csv</div>
+            <div class="file-desc">118 registros · Programa Proyéctate</div>
+          </div>
+        </div>
+        <div class="output-file">
+          <div class="file-icon">📁</div>
+          <div>
+            <div class="file-name">dataset_03_tipo_b.csv</div>
+            <div class="file-desc">28 registros · Proyéctate Tipo B</div>
+          </div>
+        </div>
+        <div class="output-file" style="border-color:rgba(245,200,66,.3)">
+          <div class="file-icon" style="background:rgba(245,200,66,.1)">📋</div>
+          <div>
+            <div class="file-name" style="color:var(--accent4)">reporte_estadistico.pdf</div>
+            <div class="file-desc">Resumen calculado de columnas clave</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>Proyecto de Digitalización · Psicología · Universidad Simón Bolívar · Cúcuta</p>
+  <span class="footer-badge">Datos → Valor</span>
+</footer>
+
+<script>
+  // Intersection Observer para animaciones de scroll
+  const sections = document.querySelectorAll('.section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
